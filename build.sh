@@ -1,0 +1,22 @@
+#!/bin/bash
+# Builds build/FanFlip.app; with --install, moves it to /Applications instead.
+# Signs with SIGN_ID, from the environment or an untracked .signing file. Without
+# one it signs ad hoc, and macOS asks for the app's permissions after every rebuild.
+set -euo pipefail
+cd "$(dirname "$0")"
+swift build -c release
+APP=build/FanFlip.app
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp AppIcon.icns "$APP/Contents/Resources/"
+cp "$(swift build -c release --show-bin-path)/FanFlip" "$APP/Contents/MacOS/FanFlip"
+cp Info.plist "$APP/Contents/Info.plist"
+if [ -z "${SIGN_ID:-}" ] && [ -f .signing ]; then source ./.signing; fi
+codesign --force --sign "${SIGN_ID:--}" "$APP"
+if [ "${1:-}" = "--install" ]; then
+  # Moved, not copied: two apps with one bundle ID confuse privacy permissions.
+  rm -rf /Applications/FanFlip.app
+  mv "$APP" /Applications/FanFlip.app
+  APP=/Applications/FanFlip.app
+fi
+echo "Built $APP"
