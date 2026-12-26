@@ -4,12 +4,16 @@
 # one it signs ad hoc, and macOS asks for the app's permissions after every rebuild.
 set -euo pipefail
 cd "$(dirname "$0")"
-swift build -c release
+# UNIVERSAL=1 builds for Intel as well as Apple silicon.
+FLAGS=(-c release)
+if [ -n "${UNIVERSAL:-}" ]; then FLAGS+=(--arch arm64 --arch x86_64); fi
+swift build "${FLAGS[@]}"
 APP=build/FanFlip.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp AppIcon.icns "$APP/Contents/Resources/"
-cp "$(swift build -c release --show-bin-path)/FanFlip" "$APP/Contents/MacOS/FanFlip"
+cp "$(swift build "${FLAGS[@]}" --show-bin-path)/FanFlip" "$APP/Contents/MacOS/FanFlip"
+strip -S "$APP/Contents/MacOS/FanFlip"   # debug info would include local folder paths
 cp Info.plist "$APP/Contents/Info.plist"
 if [ -z "${SIGN_ID:-}" ] && [ -f .signing ]; then source ./.signing; fi
 codesign --force --sign "${SIGN_ID:--}" "$APP"

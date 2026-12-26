@@ -23,15 +23,21 @@ FanFlip lives in the menu bar. From there you can change the shortcut to ⌃ Tab
 
 ## Installing
 
-You need macOS 14 or later, and Xcode 15.3 or later to build it. So far it has only been tested on macOS 27 with Apple silicon.
+You need macOS 14 or later. So far FanFlip has only been tested on macOS 27 with Apple silicon.
+
+1. Download the zip from the [latest release](https://github.com/CastinCrowns77/FanFlip/releases/latest) and open it.
+2. Move FanFlip to your Applications folder, then open it from there.
+3. macOS blocks it the first time, because it isn't notarized by Apple. Go to **System Settings → Privacy & Security** and click **Open Anyway**.
+
+### Building it yourself
+
+With Xcode 15.3 or later:
 
 ```bash
 ./build.sh --install
 ```
 
-This builds FanFlip and puts it in `/Applications`, replacing any copy already there. Leave out `--install` to get `build/FanFlip.app` instead.
-
-If you download a built copy that isn't notarized, macOS blocks it the first time. Try to open it, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
+This builds FanFlip and puts it in `/Applications`, replacing any copy already there. Leave out `--install` to get `build/FanFlip.app` instead, or set `UNIVERSAL=1` to include Intel Macs.
 
 ## Permissions
 
